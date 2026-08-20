@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Black Iris Cars - Facture Maker</title>
+    <style>
+        /* APP LAYOUT & CONTROL PANEL */
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #f0f2f5; display: flex; color: #333; }
+        .no-print { width: 350px; background-color: #2c3e50; color: white; padding: 20px; height: 100vh; overflow-y: auto; box-sizing: border-box; }
+        .no-print h2 { font-size: 18px; margin-top: 20px; border-bottom: 1px solid #455a64; padding-bottom: 10px; }
+        .no-print h2:first-child { margin-top: 0; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 12px; margin-bottom: 5px; color: #b0bec5; font-weight: bold; }
+        .input-group input, .input-group textarea, .input-group select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #455a64; background: #34495e; color: white; border-radius: 4px; font-family: inherit; }
+        button { background-color: #3498db; color: white; border: none; padding: 12px; width: 100%; font-size: 16px; font-weight: bold; cursor: pointer; border-radius: 4px; margin-top: 10px; margin-bottom: 30px; }
+        button:hover { background-color: #2980b9; }
+        .preview-area { flex-grow: 1; padding: 40px; display: flex; justify-content: center; overflow-y: auto; }
+
+        /* INVOICE EXACT TEMPLATE CSS */
+        .page { width: 210mm; min-height: 297mm; padding: 15mm; background: white; box-shadow: 0 0 15px rgba(0,0,0,0.2); box-sizing: border-box; position: relative; }
+        
+        .header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .header-left { width: 55%; }
+        .header-left h1 { color: #1a325a; font-size: 26px; margin: 0 0 5px 0; font-weight: 800; letter-spacing: 0.5px; }
+        .header-left .subtitle { color: #7f7f7f; font-size: 12px; letter-spacing: 1px; margin: 0 0 15px 0; text-transform: uppercase; }
+        .header-left p { margin: 2px 0; font-size: 10px; color: #555; }
+        .header-left .gray-text { color: #7f7f7f; }
+        
+        .header-right { width: 40%; border-left: 3px solid #4472c4; padding-left: 20px; display: flex; flex-direction: column; justify-content: center; }
+        .header-right h2 { color: #4472c4; font-size: 24px; margin: 0 0 15px 0; text-align: right; letter-spacing: 1px; }
+        .header-right table { width: 100%; font-size: 11px; text-align: right; border-collapse: collapse; }
+        .header-right td { padding: 3px 0; color: #333; }
+        .header-right td.label { font-weight: bold; padding-right: 5px; }
+
+        .boxes { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .box { width: 48%; border: 1px solid #e0e0e0; border-radius: 4px; padding: 15px; box-sizing: border-box; }
+        .box-title { font-size: 10px; color: #7f7f7f; text-transform: uppercase; margin: 0 0 10px 0; letter-spacing: 0.5px; }
+        .box p { margin: 3px 0; font-size: 11px; color: #444; }
+        .box .bold { font-weight: bold; color: #222; font-size: 12px;}
+
+        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .invoice-table th { background-color: #1a325a; color: white; padding: 12px 10px; font-size: 10px; text-align: left; text-transform: uppercase; }
+        .invoice-table th.right { text-align: right; }
+        .invoice-table th.center { text-align: center; }
+        .invoice-table td { padding: 15px 10px; border-bottom: 1px solid #f0f0f0; font-size: 11px; vertical-align: top; }
+        .invoice-table td.right { text-align: right; }
+        .invoice-table td.center { text-align: center; }
+        .item-title { font-weight: bold; color: #222; margin-bottom: 4px; font-size: 12px; }
+        .item-desc { color: #7f7f7f; font-size: 10px; }
+
+        .totals-section { display: flex; justify-content: space-between; margin-bottom: 40px; }
+        .totals-left { width: 55%; }
+        .amount-words { border: 1px dashed #d0d0d0; padding: 15px; border-radius: 4px; font-size: 11px; color: #555; margin-bottom: 15px; background-color: #fafafa; }
+        .payment-instructions { background-color: #f2f4f8; padding: 15px; border-radius: 4px; font-size: 11px; color: #444; }
+        .payment-instructions .title { font-weight: bold; color: #555; margin-bottom: 5px; font-size: 10px; text-transform: uppercase; }
+        
+        .totals-right { width: 40%; }
+        .totals-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .totals-table td { padding: 8px 10px; text-align: right; }
+        .totals-table td.label { color: #555; text-align: left; }
+        .totals-table tr.ttc td { background-color: #eaf1fa; color: #2c589a; font-weight: bold; border-top: 2px solid #4472c4; border-bottom: 2px solid #4472c4; font-size: 14px; padding: 12px 10px; }
+
+        .signatures { display: flex; justify-content: flex-end; margin-top: 50px; margin-bottom: 60px; }
+        .sig-block { width: 40%; text-align: center; }
+        .sig-title { font-size: 11px; color: #7f7f7f; font-weight: bold; text-transform: uppercase; margin-bottom: 50px; }
+        .sig-line { border-top: 1px solid #d0d0d0; margin: 0 auto 5px auto; width: 80%; }
+        .sig-text { font-size: 10px; color: #999; }
+
+        .footer { text-align: center; font-size: 9px; color: #999; border-top: 1px solid #f0f0f0; padding-top: 15px; position: absolute; bottom: 15mm; left: 15mm; right: 15mm; }
+        .footer p { margin: 2px 0; }
+        .page-num { text-align: right; margin-top: 10px; }
+
+        /* PRINT STYLES */
+        @media print {
+            body { background-color: white; }
+            .no-print { display: none !important; }
+            .preview-area { padding: 0; display: block; }
+            .page { margin: 0; box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTROL PANEL -->
+    <div class="no-print">
+        <h2>Détails Facture</h2>
+        <div class="input-group">
+            <label>N° Facture</label>
+            <input type="text" id="in_facture" value="FACT-2026-0089" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Date de Facture</label>
+            <input type="text" id="in_date" value="20 août 2026" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Date d'échéance</label>
+            <input type="text" id="in_date_ech" value="04 septembre 2026" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Mode de règlement</label>
+            <input type="text" id="in_mode_reg" value="Virement bancaire" oninput="updateFacture()">
+        </div>
+        
+        <h2>Informations Client</h2>
+        <div class="input-group">
+            <label>Type de Client</label>
+            <select id="in_client_type" onchange="toggleClientType(); updateFacture()">
+                <option value="entreprise">Entreprise / Société</option>
+                <option value="particulier">Particulier (Personne Normale)</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Nom / Raison Sociale</label>
+            <input type="text" id="in_client_name" value="Parti Politique / Client Pro" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Adresse du Client</label>
+            <input type="text" id="in_client_address" value="45 Avenue des Forces Armées Royales, Rabat" oninput="updateFacture()">
+        </div>
+        
+        <!-- Company Only -->
+        <div id="company_inputs">
+            <div class="input-group">
+                <label>ICE</label>
+                <input type="text" id="in_client_ice" value="009876543000012" oninput="updateFacture()">
+            </div>
+            <div class="input-group">
+                <label>RC</label>
+                <input type="text" id="in_client_rc" value="98765" oninput="updateFacture()">
+            </div>
+        </div>
+
+        <!-- Normal Person Only -->
+        <div id="person_inputs" style="display: none;">
+            <div class="input-group">
+                <label>CIN</label>
+                <input type="text" id="in_client_cin" value="A123456" oninput="updateFacture()">
+            </div>
+            <div class="input-group">
+                <label>N° de Permis</label>
+                <input type="text" id="in_client_permis" value="987654/12" oninput="updateFacture()">
+            </div>
+        </div>
+
+        <h2>Véhicule 1</h2>
+        <div class="input-group">
+            <label>Désignation</label>
+            <input type="text" id="in_car1_name" value="Location Véhicule - Dacia Logan" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Détails (Immatriculation, etc.)</label>
+            <input type="text" id="in_car1_desc" value="Immatriculation : 12345-A-15" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Période</label>
+            <input type="text" id="in_car1_period" value="01/09 - 15/09" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Quantité (Jours)</label>
+            <input type="number" id="in_car1_qty" value="15" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Prix Unitaire HT (DH)</label>
+            <input type="number" id="in_car1_price" value="300" oninput="updateFacture()">
+        </div>
+
+        <h2>Véhicule 2 (Optionnel)</h2>
+        <p style="font-size:11px; color:#b0bec5; margin-top:0;">Laissez Quantité à 0 pour masquer ce véhicule.</p>
+        <div class="input-group">
+            <label>Désignation</label>
+            <input type="text" id="in_car2_name" value="Prestation Chauffeur Professionnel" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Détails (Immatriculation, etc.)</label>
+            <input type="text" id="in_car2_desc" value="Service dédié pour accompagnement" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Période</label>
+            <input type="text" id="in_car2_period" value="01/09 - 15/09" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Quantité (Jours)</label>
+            <input type="number" id="in_car2_qty" value="0" oninput="updateFacture()">
+        </div>
+        <div class="input-group">
+            <label>Prix Unitaire HT (DH)</label>
+            <input type="number" id="in_car2_price" value="150" oninput="updateFacture()">
+        </div>
+
+        <h2>Montant en Lettres</h2>
+        <div class="input-group">
+            <label>Tapez le total TTC en lettres</label>
+            <textarea id="in_words" rows="2" oninput="updateFacture()">Huit mille cent dirhams</textarea>
+        </div>
+
+        <button onclick="window.print()">Imprimer / Télécharger PDF</button>
+    </div>
+
+    <!-- INVOICE TEMPLATE -->
+    <div class="preview-area">
+        <div class="page">
+            
+            <!-- HEADER (ETAPE 1 FIXED INFOS APPLIED) -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>BLACK IRIS CARS</h1>
+                    <p class="subtitle">SERVICE DE LOCATION DE VÉHICULES</p>
+                    <p>10 rue ourzazat hassan rabat</p>
+                    <p class="gray-text" style="margin-top: 5px;">Tél : +212 6 02 02 04 02 | +212 6 61 90 91 11 | +212 6 05 31 32 12</p>
+                    <p class="gray-text">Email : blackiriscars@gmail.com</p>
+                    <p class="gray-text">ICE : 003819851000049 | IF : 68728691 | RC : 191883</p>
+                </div>
+                <div class="header-right">
+                    <h2>FACTURE</h2>
+                    <table>
+                        <tr>
+                            <td class="label">N° Facture :</td>
+                            <td id="out_facture">FACT-2026-0089</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Date :</td>
+                            <td id="out_date">20 août 2026</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Date d'échéance :</td>
+                            <td id="out_date_ech">04 septembre 2026</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Mode de règlement :</td>
+                            <td id="out_mode_reg">Virement bancaire</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- BOXES -->
+            <div class="boxes">
+                <div class="box">
+                    <p class="box-title">ÉMETTEUR</p>
+                    <p class="bold">BLACK IRIS CARS</p>
+                    <p>Département Facturation & Contrats</p>
+                    <p>10 rue ourzazat hassan rabat</p>
+                    <p class="gray-text" style="margin-top: 10px;">Compte Bancaire (RIB) :</p>
+                    <p class="bold">007 825 0008027000000470 06</p>
+                </div>
+                <div class="box">
+                    <p class="box-title">FACTURÉ À (CLIENT)</p>
+                    <p class="bold" id="out_client_name">Parti Politique / Client Pro</p>
+                    <p id="out_client_address">45 Avenue des Forces Armées Royales, Rabat</p>
+                    
+                    <!-- Dynamic Client Identifiers -->
+                    <div id="out_company_details" style="margin-top:10px;">
+                        <p>ICE : <span id="out_client_ice">009876543000012</span></p>
+                        <p>RC : <span id="out_client_rc">98765</span></p>
+                    </div>
+                    <div id="out_person_details" style="margin-top:10px; display:none;">
+                        <p>CIN : <span id="out_client_cin">A123456</span></p>
+                        <p>N° Permis : <span id="out_client_permis">987654/12</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>DÉSIGNATION / PRESTATION</th>
+                        <th class="center">PÉRIODE</th>
+                        <th class="center">QTÉ (J)</th>
+                        <th class="right">PRIX UNIT. HT</th>
+                        <th class="right">TOTAL HT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- CAR 1 -->
+                    <tr>
+                        <td>
+                            <div class="item-title" id="out_car1_name">Location Véhicule - Dacia Logan</div>
+                            <div class="item-desc" id="out_car1_desc">Immatriculation : 12345-A-15</div>
+                        </td>
+                        <td class="center" id="out_car1_period">01/09 - 15/09</td>
+                        <td class="center" id="out_car1_qty">15</td>
+                        <td class="right" id="out_car1_price">300,00 DH</td>
+                        <td class="right" id="out_car1_total">4 500,00 DH</td>
+                    </tr>
+                    <!-- CAR 2 (Hides if qty is 0) -->
+                    <tr id="car2_row">
+                        <td>
+                            <div class="item-title" id="out_car2_name">Prestation Chauffeur Professionnel</div>
+                            <div class="item-desc" id="out_car2_desc">Service dédié pour accompagnement</div>
+                        </td>
+                        <td class="center" id="out_car2_period">01/09 - 15/09</td>
+                        <td class="center" id="out_car2_qty">15</td>
+                        <td class="right" id="out_car2_price">150,00 DH</td>
+                        <td class="right" id="out_car2_total">2 250,00 DH</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- TOTALS -->
+            <div class="totals-section">
+                <div class="totals-left">
+                    <div class="amount-words">
+                        Arrêtée la présente facture à la somme de :<br>
+                        <strong id="out_words">Huit mille cent dirhams</strong> <strong>TTC (<span id="out_words_num">8 100,00</span> DH TTC).</strong>
+                    </div>
+                    <div class="payment-instructions">
+                        <div class="title">INSTRUCTIONS DE PAIEMENT</div>
+                        Merci d'effectuer le <span id="out_mode_inst" style="text-transform:lowercase;">virement bancaire</span> en précisant le numéro de facture <strong id="out_facture_inst">FACT-2026-0089</strong> en motif de paiement.
+                    </div>
+                </div>
+                <div class="totals-right">
+                    <table class="totals-table">
+                        <tr>
+                            <td class="label">Total HT</td>
+                            <td id="out_total_ht">6 750,00 DH</td>
+                        </tr>
+                        <tr>
+                            <td class="label">TVA (20%)</td>
+                            <td id="out_tva">1 350,00 DH</td>
+                        </tr>
+                        <tr class="ttc">
+                            <td class="label">Total TTC</td>
+                            <td id="out_total_ttc">8 100,00 DH</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SIGNATURES (CLIENT REMOVED, COMPANY KEPT RIGHT ALIGNED) -->
+            <div class="signatures">
+                <div class="sig-block">
+                    <div class="sig-title">POUR LA SOCIÉTÉ</div>
+                    <div class="sig-line"></div>
+                    <div class="sig-text">Signature & Cachet</div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                <p>BLACK IRIS CARS au capital de 500.000 DH — ICE : 003819851000049 — IF : 68728691 — RC : 191883 Rabat</p>
+                <p>En cas de retard de paiement, une pénalité au taux annuel de 10% sera appliquée conformément à la réglementation en vigueur.</p>
+                <p class="page-num">Page 1 sur 1</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        function formatMoney(amount) {
+            return amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DH';
+        }
+
+        function toggleClientType() {
+            var clientType = document.getElementById('in_client_type').value;
+            if (clientType === 'entreprise') {
+                document.getElementById('company_inputs').style.display = 'block';
+                document.getElementById('person_inputs').style.display = 'none';
+                
+                document.getElementById('out_company_details').style.display = 'block';
+                document.getElementById('out_person_details').style.display = 'none';
+            } else {
+                document.getElementById('company_inputs').style.display = 'none';
+                document.getElementById('person_inputs').style.display = 'block';
+                
+                document.getElementById('out_company_details').style.display = 'none';
+                document.getElementById('out_person_details').style.display = 'block';
+            }
+        }
+
+        function updateFacture() {
+            // Header Text fields
+            document.getElementById('out_facture').innerText = document.getElementById('in_facture').value;
+            document.getElementById('out_facture_inst').innerText = document.getElementById('in_facture').value;
+            document.getElementById('out_date').innerText = document.getElementById('in_date').value;
+            document.getElementById('out_date_ech').innerText = document.getElementById('in_date_ech').value;
+            document.getElementById('out_mode_reg').innerText = document.getElementById('in_mode_reg').value;
+            document.getElementById('out_mode_inst').innerText = document.getElementById('in_mode_reg').value;
+            
+            // Client Text Fields
+            document.getElementById('out_client_name').innerText = document.getElementById('in_client_name').value;
+            document.getElementById('out_client_address').innerText = document.getElementById('in_client_address').value;
+            
+            // Client Variable Fields
+            document.getElementById('out_client_ice').innerText = document.getElementById('in_client_ice').value;
+            document.getElementById('out_client_rc').innerText = document.getElementById('in_client_rc').value;
+            document.getElementById('out_client_cin').innerText = document.getElementById('in_client_cin').value;
+            document.getElementById('out_client_permis').innerText = document.getElementById('in_client_permis').value;
+
+            // Car 1 Fields
+            document.getElementById('out_car1_name').innerText = document.getElementById('in_car1_name').value;
+            document.getElementById('out_car1_desc').innerText = document.getElementById('in_car1_desc').value;
+            document.getElementById('out_car1_period').innerText = document.getElementById('in_car1_period').value;
+            
+            // Car 2 Fields
+            document.getElementById('out_car2_name').innerText = document.getElementById('in_car2_name').value;
+            document.getElementById('out_car2_desc').innerText = document.getElementById('in_car2_desc').value;
+            document.getElementById('out_car2_period').innerText = document.getElementById('in_car2_period').value;
+
+            // Math logic
+            let qty1 = parseFloat(document.getElementById('in_car1_qty').value) || 0;
+            let price1 = parseFloat(document.getElementById('in_car1_price').value) || 0;
+            let total1 = qty1 * price1;
+
+            let qty2 = parseFloat(document.getElementById('in_car2_qty').value) || 0;
+            let price2 = parseFloat(document.getElementById('in_car2_price').value) || 0;
+            let total2 = qty2 * price2;
+            
+            // Show or hide row 2 based on quantity
+            if (qty2 > 0) {
+                document.getElementById('car2_row').style.display = 'table-row';
+            } else {
+                document.getElementById('car2_row').style.display = 'none';
+            }
+
+            let final_total_ht = total1 + total2;
+            let tva = final_total_ht * 0.20;
+            let ttc = final_total_ht + tva;
+
+            // Update DOM with Math for Car 1
+            document.getElementById('out_car1_qty').innerText = qty1;
+            document.getElementById('out_car1_price').innerText = formatMoney(price1);
+            document.getElementById('out_car1_total').innerText = formatMoney(total1);
+            
+            // Update DOM with Math for Car 2
+            document.getElementById('out_car2_qty').innerText = qty2;
+            document.getElementById('out_car2_price').innerText = formatMoney(price2);
+            document.getElementById('out_car2_total').innerText = formatMoney(total2);
+
+            // Update Totals
+            document.getElementById('out_total_ht').innerText = formatMoney(final_total_ht);
+            document.getElementById('out_tva').innerText = formatMoney(tva);
+            document.getElementById('out_total_ttc').innerText = formatMoney(ttc);
+            document.getElementById('out_words_num').innerText = ttc.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            // Words
+            document.getElementById('out_words').innerText = document.getElementById('in_words').value;
+        }
+
+        // Initialize display and math on first load
+        toggleClientType();
+        updateFacture();
+    </script>
+</body>
+</html>
