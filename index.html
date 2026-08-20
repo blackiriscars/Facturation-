@@ -124,27 +124,22 @@
             background-color: #334155;
         }
 
-        /* INVOICE EXACT A4 TEMPLATE */
+        /* INVOICE EXACT A4 TEMPLATE - FIXED FLOW */
         .page { 
             width: 210mm; 
-            height: 296mm; 
-            max-height: 296mm; 
-            padding: 12mm 15mm; 
+            min-height: 296mm; 
+            padding: 15mm 15mm 25mm 15mm; /* Extra bottom padding for footer */
             background: white; 
             box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
             position: relative;
         }
         
         /* HEADER */
-        .header { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 35px; }
         .header-left { width: 56%; }
-        .header-left h1 { color: #1a325a; font-size: 24px; margin: 0 0 3px 0; font-weight: 800; letter-spacing: 0.5px; }
-        .header-left .subtitle { color: #7f7f7f; font-size: 11px; letter-spacing: 0.5px; margin: 0 0 10px 0; text-transform: uppercase; }
-        .header-left p { margin: 2px 0; font-size: 9.5px; color: #444; }
+        .header-left h1 { color: #1a325a; font-size: 26px; margin: 0 0 5px 0; font-weight: 800; letter-spacing: 0.5px; }
+        .header-left .subtitle { color: #7f7f7f; font-size: 12px; letter-spacing: 0.5px; margin: 0 0 15px 0; text-transform: uppercase; }
+        .header-left p { margin: 4px 0; font-size: 10px; color: #444; }
         .header-left .gray-text { color: #666; }
         
         .header-right { 
@@ -155,54 +150,54 @@
             flex-direction: column; 
             justify-content: center; 
         }
-        .header-right h2 { color: #2563eb; font-size: 22px; margin: 0 0 10px 0; text-align: right; letter-spacing: 1px; }
-        .header-right table { width: 100%; font-size: 10.5px; border-collapse: collapse; }
-        .header-right td { padding: 2.5px 0; color: #333; }
+        .header-right h2 { color: #2563eb; font-size: 24px; margin: 0 0 15px 0; text-align: right; letter-spacing: 1px; }
+        .header-right table { width: 100%; font-size: 11px; border-collapse: collapse; }
+        .header-right td { padding: 3px 0; color: #333; }
         .header-right td.label { font-weight: bold; text-align: right; padding-right: 8px; color: #111; }
         .header-right td.value { text-align: right; }
 
         /* BOXES */
-        .boxes { display: flex; justify-content: space-between; margin-bottom: 15px; }
-        .box { width: 48.5%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px 12px; }
-        .box-title { font-size: 9.5px; color: #7f7f7f; text-transform: uppercase; margin: 0 0 6px 0; font-weight: bold; }
-        .box p { margin: 2px 0; font-size: 10px; color: #333; }
-        .box .bold { font-weight: bold; color: #111; font-size: 11px; }
+        .boxes { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .box { width: 48.5%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 15px; }
+        .box-title { font-size: 10px; color: #7f7f7f; text-transform: uppercase; margin: 0 0 10px 0; font-weight: bold; }
+        .box p { margin: 3px 0; font-size: 11px; color: #333; }
+        .box .bold { font-weight: bold; color: #111; font-size: 12px; }
 
         /* TABLE */
-        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-        .invoice-table th { background-color: #1a325a; color: white; padding: 8px 8px; font-size: 9.5px; text-align: left; text-transform: uppercase; }
+        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .invoice-table th { background-color: #1a325a; color: white; padding: 10px 8px; font-size: 10px; text-align: left; text-transform: uppercase; }
         .invoice-table th.right { text-align: right; }
         .invoice-table th.center { text-align: center; }
-        .invoice-table td { padding: 8px 8px; border-bottom: 1px solid #f1f5f9; font-size: 10px; vertical-align: middle; }
+        .invoice-table td { padding: 12px 8px; border-bottom: 1px solid #f1f5f9; font-size: 11px; vertical-align: middle; }
         .invoice-table td.right { text-align: right; }
         .invoice-table td.center { text-align: center; }
-        .item-title { font-weight: bold; color: #111; margin-bottom: 2px; font-size: 10.5px; }
-        .item-desc { color: #64748b; font-size: 9px; }
+        .item-title { font-weight: bold; color: #111; margin-bottom: 4px; font-size: 11.5px; }
+        .item-desc { color: #64748b; font-size: 10px; }
 
         /* TOTALS & INSTRUCTIONS */
-        .totals-section { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .totals-section { display: flex; justify-content: space-between; margin-bottom: 30px; }
         .totals-left { width: 54%; }
-        .amount-words { border: 1px dashed #cbd5e1; padding: 10px 12px; border-radius: 4px; font-size: 10px; color: #475569; margin-bottom: 10px; background-color: #f8fafc; }
-        .payment-instructions { background-color: #f1f5f9; padding: 10px 12px; border-radius: 4px; font-size: 10px; color: #334155; }
-        .payment-instructions .title { font-weight: bold; color: #1e293b; margin-bottom: 3px; font-size: 9.5px; text-transform: uppercase; }
+        .amount-words { border: 1px dashed #cbd5e1; padding: 15px; border-radius: 4px; font-size: 11px; color: #475569; margin-bottom: 15px; background-color: #f8fafc; }
+        .payment-instructions { background-color: #f1f5f9; padding: 15px; border-radius: 4px; font-size: 11px; color: #334155; }
+        .payment-instructions .title { font-weight: bold; color: #1e293b; margin-bottom: 5px; font-size: 10px; text-transform: uppercase; }
         
         .totals-right { width: 42%; }
-        .totals-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-        .totals-table td { padding: 5px 8px; text-align: right; }
+        .totals-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .totals-table td { padding: 7px 8px; text-align: right; }
         .totals-table td.label { color: #475569; text-align: left; }
-        .totals-table tr.ttc td { background-color: #eaf1fa; color: #1e40af; font-weight: bold; border-top: 2px solid #3b82f6; border-bottom: 2px solid #3b82f6; font-size: 13px; padding: 8px; }
+        .totals-table tr.ttc td { background-color: #eaf1fa; color: #1e40af; font-weight: bold; border-top: 2px solid #3b82f6; border-bottom: 2px solid #3b82f6; font-size: 14px; padding: 10px 8px; }
 
         /* SIGNATURE */
-        .signatures { display: flex; justify-content: flex-end; margin-top: 5px; margin-bottom: 10px; }
+        .signatures { display: flex; justify-content: flex-end; margin-top: 60px; margin-bottom: 40px; }
         .sig-block { width: 38%; text-align: center; }
-        .sig-title { font-size: 10px; color: #64748b; font-weight: bold; text-transform: uppercase; margin-bottom: 40px; }
-        .sig-line { border-top: 1px solid #cbd5e1; margin: 0 auto 4px auto; width: 85%; }
-        .sig-text { font-size: 9px; color: #94a3b8; }
+        .sig-title { font-size: 11px; color: #64748b; font-weight: bold; text-transform: uppercase; margin-bottom: 50px; }
+        .sig-line { border-top: 1px solid #cbd5e1; margin: 0 auto 5px auto; width: 85%; }
+        .sig-text { font-size: 10px; color: #94a3b8; }
 
-        /* FOOTER */
-        .footer { text-align: center; font-size: 8.5px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 8px; }
-        .footer p { margin: 2px 0; }
-        .page-num { text-align: right; margin-top: 4px; }
+        /* FOOTER (Absolute positioned to always be at the bottom) */
+        .footer { position: absolute; bottom: 15mm; left: 15mm; right: 15mm; text-align: center; font-size: 9px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+        .footer p { margin: 3px 0; }
+        .page-num { text-align: right; margin-top: 5px; }
 
         /* PRINT CLEANUP */
         @media print {
@@ -295,130 +290,127 @@
     <div class="preview-area">
         <div class="page" id="invoice_page">
             
-            <div>
-                <!-- HEADER -->
-                <div class="header">
-                    <div class="header-left">
-                        <h1>BLACK IRIS CARS</h1>
-                        <p class="subtitle">SERVICE DE LOCATION DE VÉHICULES</p>
-                        <p>10 rue ourzazat hassan rabat</p>
-                        <p class="gray-text">Tél : +212 6 02 02 04 02 / +212 6 61 90 91 11</p>
-                        <p class="gray-text" style="padding-left: 23px;">+212 6 05 31 32 12</p>
-                        <p class="gray-text">Email : blackiriscars@gmail.com</p>
-                        <p class="gray-text">ICE : 003819851000049 | IF : 68728691 | RC : 191883</p>
-                    </div>
-                    <div class="header-right">
-                        <h2>FACTURE</h2>
-                        <table>
-                            <tr>
-                                <td class="label">N° Facture :</td>
-                                <td class="value" id="out_facture">FACT-2026-0089</td>
-                            </tr>
-                            <tr>
-                                <td class="label">Date :</td>
-                                <td class="value" id="out_date">20 août 2026</td>
-                            </tr>
-                            <tr>
-                                <td class="label">Date d'échéance :</td>
-                                <td class="value" id="out_date_ech">04 septembre 2026</td>
-                            </tr>
-                            <tr>
-                                <td class="label">Mode de règlement :</td>
-                                <td class="value" id="out_mode_reg">Virement bancaire</td>
-                            </tr>
-                        </table>
-                    </div>
+            <!-- HEADER -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>BLACK IRIS CARS</h1>
+                    <p class="subtitle">SERVICE DE LOCATION DE VÉHICULES</p>
+                    <p>10 rue ourzazat hassan rabat</p>
+                    <p class="gray-text">Tél : +212 6 02 02 04 02 / +212 6 61 90 91 11</p>
+                    <p class="gray-text" style="padding-left: 28px;">+212 6 05 31 32 12</p>
+                    <p class="gray-text">Email : blackiriscars@gmail.com</p>
+                    <p class="gray-text">ICE : 003819851000049 | IF : 68728691 | RC : 191883</p>
                 </div>
-
-                <!-- BOXES -->
-                <div class="boxes">
-                    <div class="box">
-                        <p class="box-title">ÉMETTEUR</p>
-                        <p class="bold">BLACK IRIS CARS</p>
-                        <p>Département Facturation & Contrats</p>
-                        <p>10 rue ourzazat hassan rabat</p>
-                        <p class="gray-text" style="margin-top: 6px;">Compte Bancaire (RIB) :</p>
-                        <p class="bold">007 825 0008027000000470 06</p>
-                    </div>
-                    <div class="box">
-                        <p class="box-title">FACTURÉ À (CLIENT)</p>
-                        <p class="bold" id="out_client_name">Parti Politique / Client Pro</p>
-                        <p id="out_client_address">45 Avenue des Forces Armées Royales, Rabat</p>
-                        
-                        <div id="out_company_details" style="margin-top:6px;">
-                            <p>ICE : <span id="out_client_ice">009876543000012</span></p>
-                            <p>RC : <span id="out_client_rc">98765</span></p>
-                        </div>
-                        <div id="out_person_details" style="margin-top:6px; display:none;">
-                            <p>CIN : <span id="out_client_cin">A123456</span></p>
-                            <p>N° Permis : <span id="out_client_permis">987654/12</span></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- TABLE -->
-                <table class="invoice-table">
-                    <thead>
+                <div class="header-right">
+                    <h2>FACTURE</h2>
+                    <table>
                         <tr>
-                            <th>DÉSIGNATION / PRESTATION</th>
-                            <th class="center">PÉRIODE</th>
-                            <th class="center">QTÉ (J)</th>
-                            <th class="right">PRIX UNIT. HT</th>
-                            <th class="right">TOTAL HT</th>
+                            <td class="label">N° Facture :</td>
+                            <td class="value" id="out_facture">FACT-2026-0089</td>
                         </tr>
-                    </thead>
-                    <tbody id="invoice_items_body">
-                        <!-- Dynamic items rendered here -->
-                    </tbody>
-                </table>
+                        <tr>
+                            <td class="label">Date :</td>
+                            <td class="value" id="out_date">20 août 2026</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Date d'échéance :</td>
+                            <td class="value" id="out_date_ech">04 septembre 2026</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Mode de règlement :</td>
+                            <td class="value" id="out_mode_reg">Virement bancaire</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
 
-                <!-- TOTALS -->
-                <div class="totals-section">
-                    <div class="totals-left">
-                        <div class="amount-words">
-                            Arrêtée la présente facture à la somme de :<br>
-                            <strong id="out_words">Huit mille cent dirhams</strong> <strong>TTC (<span id="out_words_num">8 100,00</span> DH TTC).</strong>
-                        </div>
-                        <div class="payment-instructions">
-                            <div class="title">INSTRUCTIONS DE PAIEMENT</div>
-                            Merci d'effectuer le <span id="out_mode_inst" style="text-transform:lowercase;">virement bancaire</span> en précisant le numéro de facture <strong id="out_facture_inst">FACT-2026-0089</strong> en motif de paiement.
-                        </div>
+            <!-- BOXES -->
+            <div class="boxes">
+                <div class="box">
+                    <p class="box-title">ÉMETTEUR</p>
+                    <p class="bold">BLACK IRIS CARS</p>
+                    <p>Département Facturation & Contrats</p>
+                    <p>10 rue ourzazat hassan rabat</p>
+                    <p class="gray-text" style="margin-top: 10px;">Compte Bancaire (RIB) :</p>
+                    <p class="bold">007 825 0008027000000470 06</p>
+                </div>
+                <div class="box">
+                    <!-- CLIENT TITLE CHANGED HERE -->
+                    <p class="box-title">FACTURÉ À</p> 
+                    <p class="bold" id="out_client_name">Parti Politique / Client Pro</p>
+                    <p id="out_client_address">45 Avenue des Forces Armées Royales, Rabat</p>
+                    
+                    <div id="out_company_details" style="margin-top:10px;">
+                        <p>ICE : <span id="out_client_ice">009876543000012</span></p>
+                        <p>RC : <span id="out_client_rc">98765</span></p>
                     </div>
-                    <div class="totals-right">
-                        <table class="totals-table">
-                            <tr>
-                                <td class="label">Total HT</td>
-                                <td id="out_total_ht">6 750,00 DH</td>
-                            </tr>
-                            <tr>
-                                <td class="label">TVA (20%)</td>
-                                <td id="out_tva">1 350,00 DH</td>
-                            </tr>
-                            <tr class="ttc">
-                                <td class="label">Total TTC</td>
-                                <td id="out_total_ttc">8 100,00 DH</td>
-                            </tr>
-                        </table>
+                    <div id="out_person_details" style="margin-top:10px; display:none;">
+                        <p>CIN : <span id="out_client_cin">A123456</span></p>
+                        <p>N° Permis : <span id="out_client_permis">987654/12</span></p>
                     </div>
                 </div>
             </div>
 
-            <div>
-                <!-- SIGNATURES -->
-                <div class="signatures">
-                    <div class="sig-block">
-                        <div class="sig-title">POUR LA SOCIÉTÉ</div>
-                        <div class="sig-line"></div>
-                        <div class="sig-text">Signature & Cachet</div>
+            <!-- TABLE -->
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>DÉSIGNATION / PRESTATION</th>
+                        <th class="center">PÉRIODE</th>
+                        <th class="center">QTÉ (J)</th>
+                        <th class="right">PRIX UNIT. HT</th>
+                        <th class="right">TOTAL HT</th>
+                    </tr>
+                </thead>
+                <tbody id="invoice_items_body">
+                    <!-- Dynamic items rendered here -->
+                </tbody>
+            </table>
+
+            <!-- TOTALS -->
+            <div class="totals-section">
+                <div class="totals-left">
+                    <div class="amount-words">
+                        Arrêtée la présente facture à la somme de :<br>
+                        <strong id="out_words">Huit mille cent dirhams</strong> <strong>TTC (<span id="out_words_num">8 100,00</span> DH TTC).</strong>
+                    </div>
+                    <div class="payment-instructions">
+                        <div class="title">INSTRUCTIONS DE PAIEMENT</div>
+                        Merci d'effectuer le <span id="out_mode_inst" style="text-transform:lowercase;">virement bancaire</span> en précisant le numéro de facture <strong id="out_facture_inst">FACT-2026-0089</strong> en motif de paiement.
                     </div>
                 </div>
-
-                <!-- FOOTER -->
-                <div class="footer">
-                    <p>BLACK IRIS CARS au capital de 500.000 DH — ICE : 003819851000049 — IF : 68728691 — RC : 191883 Rabat</p>
-                    <p>En cas de retard de paiement, une pénalité au taux annuel de 10% sera appliquée conformément à la réglementation en vigueur.</p>
-                    <p class="page-num">Page 1 sur 1</p>
+                <div class="totals-right">
+                    <table class="totals-table">
+                        <tr>
+                            <td class="label">Total HT</td>
+                            <td id="out_total_ht">6 750,00 DH</td>
+                        </tr>
+                        <tr>
+                            <td class="label">TVA (20%)</td>
+                            <td id="out_tva">1 350,00 DH</td>
+                        </tr>
+                        <tr class="ttc">
+                            <td class="label">Total TTC</td>
+                            <td id="out_total_ttc">8 100,00 DH</td>
+                        </tr>
+                    </table>
                 </div>
+            </div>
+
+            <!-- SIGNATURES (Moves naturally below totals now) -->
+            <div class="signatures">
+                <div class="sig-block">
+                    <div class="sig-title">POUR LA SOCIÉTÉ</div>
+                    <div class="sig-line"></div>
+                    <div class="sig-text">Signature & Cachet</div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                <p>BLACK IRIS CARS au capital de 500.000 DH — ICE : 003819851000049 — IF : 68728691 — RC : 191883 Rabat</p>
+                <p>En cas de retard de paiement, une pénalité au taux annuel de 10% sera appliquée conformément à la réglementation en vigueur.</p>
+                <p class="page-num">Page 1 sur 1</p>
             </div>
 
         </div>
@@ -434,13 +426,6 @@
                 period: "01/09 - 15/09",
                 qty: 15,
                 price: 300
-            },
-            {
-                name: "Prestation Chauffeur Professionnel",
-                desc: "Service dédié pour accompagnement et déplacements de campagne",
-                period: "01/09 - 15/09",
-                qty: 15,
-                price: 150
             }
         ];
 
@@ -579,7 +564,7 @@
             document.getElementById('out_words').innerText = document.getElementById('in_words').value;
         }
 
-        // Direct PDF Download function (No browser print dialog, no URLs, strictly 1 single page)
+        // Direct PDF Download
         function downloadPDF() {
             const element = document.getElementById('invoice_page');
             const facNum = document.getElementById('in_facture').value || 'Facture';
