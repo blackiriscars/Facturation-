@@ -124,11 +124,11 @@
             background-color: #334155;
         }
 
-        /* INVOICE EXACT A4 TEMPLATE - FIXED FLOW */
+        /* INVOICE EXACT A4 TEMPLATE */
         .page { 
             width: 210mm; 
             min-height: 296mm; 
-            padding: 15mm 15mm 25mm 15mm; /* Extra bottom padding for footer */
+            padding: 15mm 15mm 25mm 15mm; 
             background: white; 
             box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
             position: relative;
@@ -136,21 +136,21 @@
         
         /* HEADER */
         .header { display: flex; justify-content: space-between; margin-bottom: 35px; }
-        .header-left { width: 56%; }
+        .header-left { width: 58%; }
         .header-left h1 { color: #1a325a; font-size: 26px; margin: 0 0 5px 0; font-weight: 800; letter-spacing: 0.5px; }
         .header-left .subtitle { color: #7f7f7f; font-size: 12px; letter-spacing: 0.5px; margin: 0 0 15px 0; text-transform: uppercase; }
-        .header-left p { margin: 4px 0; font-size: 10px; color: #444; }
-        .header-left .gray-text { color: #666; }
+        .header-left p { margin: 4px 0; font-size: 10px; color: #555; }
+        .header-left .gray-text { color: #7f7f7f; }
         
         .header-right { 
-            width: 40%; 
-            border-left: 3px solid #3b82f6; 
+            width: 38%; 
+            border-left: 3px solid #4472c4; /* Restored original blue */
             padding-left: 15px; 
             display: flex; 
             flex-direction: column; 
             justify-content: center; 
         }
-        .header-right h2 { color: #2563eb; font-size: 24px; margin: 0 0 15px 0; text-align: right; letter-spacing: 1px; }
+        .header-right h2 { color: #4472c4; font-size: 24px; margin: 0 0 15px 0; text-align: right; letter-spacing: 1px; }
         .header-right table { width: 100%; font-size: 11px; border-collapse: collapse; }
         .header-right td { padding: 3px 0; color: #333; }
         .header-right td.label { font-weight: bold; text-align: right; padding-right: 8px; color: #111; }
@@ -158,9 +158,10 @@
 
         /* BOXES */
         .boxes { display: flex; justify-content: space-between; margin-bottom: 30px; }
-        .box { width: 48.5%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 15px; }
-        .box-title { font-size: 10px; color: #7f7f7f; text-transform: uppercase; margin: 0 0 10px 0; font-weight: bold; }
-        .box p { margin: 3px 0; font-size: 11px; color: #333; }
+        .box { width: 48.5%; border: 1px solid #e0e0e0; border-radius: 4px; padding: 15px; }
+        /* Restored the bottom border line for the titles */
+        .box-title { font-size: 10px; color: #7f7f7f; text-transform: uppercase; margin: 0 0 10px 0; font-weight: bold; border-bottom: 1px solid #e0e0e0; padding-bottom: 8px; }
+        .box p { margin: 4px 0; font-size: 11px; color: #444; }
         .box .bold { font-weight: bold; color: #111; font-size: 12px; }
 
         /* TABLE */
@@ -168,34 +169,35 @@
         .invoice-table th { background-color: #1a325a; color: white; padding: 10px 8px; font-size: 10px; text-align: left; text-transform: uppercase; }
         .invoice-table th.right { text-align: right; }
         .invoice-table th.center { text-align: center; }
-        .invoice-table td { padding: 12px 8px; border-bottom: 1px solid #f1f5f9; font-size: 11px; vertical-align: middle; }
+        .invoice-table td { padding: 12px 8px; border-bottom: 1px solid #f0f0f0; font-size: 11px; vertical-align: top; }
         .invoice-table td.right { text-align: right; }
         .invoice-table td.center { text-align: center; }
         .item-title { font-weight: bold; color: #111; margin-bottom: 4px; font-size: 11.5px; }
-        .item-desc { color: #64748b; font-size: 10px; }
+        .item-desc { color: #7f7f7f; font-size: 10px; }
 
         /* TOTALS & INSTRUCTIONS */
         .totals-section { display: flex; justify-content: space-between; margin-bottom: 30px; }
         .totals-left { width: 54%; }
-        .amount-words { border: 1px dashed #cbd5e1; padding: 15px; border-radius: 4px; font-size: 11px; color: #475569; margin-bottom: 15px; background-color: #f8fafc; }
-        .payment-instructions { background-color: #f1f5f9; padding: 15px; border-radius: 4px; font-size: 11px; color: #334155; }
-        .payment-instructions .title { font-weight: bold; color: #1e293b; margin-bottom: 5px; font-size: 10px; text-transform: uppercase; }
+        .amount-words { border: 1px dashed #d0d0d0; padding: 15px; border-radius: 4px; font-size: 11px; color: #555; margin-bottom: 15px; background-color: #fafafa; }
+        .payment-instructions { background-color: #f2f4f8; padding: 15px; border-radius: 4px; font-size: 11px; color: #444; }
+        .payment-instructions .title { font-weight: bold; color: #555; margin-bottom: 5px; font-size: 10px; text-transform: uppercase; }
         
         .totals-right { width: 42%; }
         .totals-table { width: 100%; border-collapse: collapse; font-size: 12px; }
         .totals-table td { padding: 7px 8px; text-align: right; }
-        .totals-table td.label { color: #475569; text-align: left; }
-        .totals-table tr.ttc td { background-color: #eaf1fa; color: #1e40af; font-weight: bold; border-top: 2px solid #3b82f6; border-bottom: 2px solid #3b82f6; font-size: 14px; padding: 10px 8px; }
+        .totals-table td.label { color: #555; text-align: left; }
+        /* Restored original blue borders for TTC */
+        .totals-table tr.ttc td { background-color: #eaf1fa; color: #2c589a; font-weight: bold; border-top: 2px solid #4472c4; border-bottom: 2px solid #4472c4; font-size: 14px; padding: 10px 8px; }
 
         /* SIGNATURE */
         .signatures { display: flex; justify-content: flex-end; margin-top: 60px; margin-bottom: 40px; }
         .sig-block { width: 38%; text-align: center; }
-        .sig-title { font-size: 11px; color: #64748b; font-weight: bold; text-transform: uppercase; margin-bottom: 50px; }
-        .sig-line { border-top: 1px solid #cbd5e1; margin: 0 auto 5px auto; width: 85%; }
-        .sig-text { font-size: 10px; color: #94a3b8; }
+        .sig-title { font-size: 11px; color: #7f7f7f; font-weight: bold; text-transform: uppercase; margin-bottom: 50px; }
+        .sig-line { border-top: 1px solid #d0d0d0; margin: 0 auto 5px auto; width: 85%; }
+        .sig-text { font-size: 10px; color: #999; }
 
-        /* FOOTER (Absolute positioned to always be at the bottom) */
-        .footer { position: absolute; bottom: 15mm; left: 15mm; right: 15mm; text-align: center; font-size: 9px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+        /* FOOTER */
+        .footer { position: absolute; bottom: 15mm; left: 15mm; right: 15mm; text-align: center; font-size: 9px; color: #999; border-top: 1px solid #f0f0f0; padding-top: 10px; }
         .footer p { margin: 3px 0; }
         .page-num { text-align: right; margin-top: 5px; }
 
@@ -248,7 +250,6 @@
             <input type="text" id="in_client_address" value="45 Avenue des Forces Armées Royales, Rabat" oninput="renderInvoice()">
         </div>
         
-        <!-- Company fields -->
         <div id="company_inputs">
             <div class="input-group">
                 <label>ICE</label>
@@ -260,7 +261,6 @@
             </div>
         </div>
 
-        <!-- Normal Person fields -->
         <div id="person_inputs" style="display: none;">
             <div class="input-group">
                 <label>CIN</label>
@@ -272,7 +272,6 @@
             </div>
         </div>
 
-        <!-- DYNAMIC VEHICLES -->
         <h2>Véhicules & Prestations</h2>
         <div id="vehicles_container"></div>
         <button class="btn-add" onclick="addVehicle()">➕ Ajouter un véhicule</button>
@@ -296,9 +295,10 @@
                     <h1>BLACK IRIS CARS</h1>
                     <p class="subtitle">SERVICE DE LOCATION DE VÉHICULES</p>
                     <p>10 rue ourzazat hassan rabat</p>
-                    <p class="gray-text">Tél : +212 6 02 02 04 02 / +212 6 61 90 91 11</p>
-                    <p class="gray-text" style="padding-left: 28px;">+212 6 05 31 32 12</p>
-                    <p class="gray-text">Email : blackiriscars@gmail.com</p>
+                    <!-- Cleaned up phone numbers layout -->
+                    <p class="gray-text" style="margin-top: 6px;">Tél : +212 6 02 02 04 02 | +212 6 61 90 91 11</p>
+                    <p class="gray-text" style="padding-left: 26px;">+212 6 05 31 32 12</p>
+                    <p class="gray-text" style="margin-top: 4px;">Email : blackiriscars@gmail.com</p>
                     <p class="gray-text">ICE : 003819851000049 | IF : 68728691 | RC : 191883</p>
                 </div>
                 <div class="header-right">
@@ -331,20 +331,20 @@
                     <p class="bold">BLACK IRIS CARS</p>
                     <p>Département Facturation & Contrats</p>
                     <p>10 rue ourzazat hassan rabat</p>
-                    <p class="gray-text" style="margin-top: 10px;">Compte Bancaire (RIB) :</p>
-                    <p class="bold">007 825 0008027000000470 06</p>
+                    <p class="gray-text" style="margin-top: 12px;">Compte Bancaire (RIB) :</p>
+                    <!-- Added Attijariwafa Bank -->
+                    <p class="bold">007 825 0008027000000470 06 <span style="font-weight: normal; color: #555;">(Attijariwafa Bank)</span></p>
                 </div>
                 <div class="box">
-                    <!-- CLIENT TITLE CHANGED HERE -->
                     <p class="box-title">FACTURÉ À</p> 
                     <p class="bold" id="out_client_name">Parti Politique / Client Pro</p>
                     <p id="out_client_address">45 Avenue des Forces Armées Royales, Rabat</p>
                     
-                    <div id="out_company_details" style="margin-top:10px;">
+                    <div id="out_company_details" style="margin-top:12px;">
                         <p>ICE : <span id="out_client_ice">009876543000012</span></p>
                         <p>RC : <span id="out_client_rc">98765</span></p>
                     </div>
-                    <div id="out_person_details" style="margin-top:10px; display:none;">
+                    <div id="out_person_details" style="margin-top:12px; display:none;">
                         <p>CIN : <span id="out_client_cin">A123456</span></p>
                         <p>N° Permis : <span id="out_client_permis">987654/12</span></p>
                     </div>
@@ -363,7 +363,6 @@
                     </tr>
                 </thead>
                 <tbody id="invoice_items_body">
-                    <!-- Dynamic items rendered here -->
                 </tbody>
             </table>
 
@@ -397,7 +396,7 @@
                 </div>
             </div>
 
-            <!-- SIGNATURES (Moves naturally below totals now) -->
+            <!-- SIGNATURES -->
             <div class="signatures">
                 <div class="sig-block">
                     <div class="sig-title">POUR LA SOCIÉTÉ</div>
@@ -418,7 +417,6 @@
 
     <!-- SCRIPT LOGIC -->
     <script>
-        // Initial state with default vehicles
         let vehicles = [
             {
                 name: "Location Véhicule - Dacia Logan (Berline)",
@@ -511,7 +509,6 @@
         }
 
         function renderInvoice() {
-            // Header Info
             const facNum = document.getElementById('in_facture').value;
             document.getElementById('out_facture').innerText = facNum;
             document.getElementById('out_facture_inst').innerText = facNum;
@@ -522,7 +519,6 @@
             document.getElementById('out_mode_reg').innerText = modeReg;
             document.getElementById('out_mode_inst').innerText = modeReg;
 
-            // Client Info
             document.getElementById('out_client_name').innerText = document.getElementById('in_client_name').value;
             document.getElementById('out_client_address').innerText = document.getElementById('in_client_address').value;
             document.getElementById('out_client_ice').innerText = document.getElementById('in_client_ice').value;
@@ -530,7 +526,6 @@
             document.getElementById('out_client_cin').innerText = document.getElementById('in_client_cin').value;
             document.getElementById('out_client_permis').innerText = document.getElementById('in_client_permis').value;
 
-            // Render Table Rows
             const tbody = document.getElementById('invoice_items_body');
             tbody.innerHTML = '';
             let totalHT = 0;
@@ -553,7 +548,6 @@
                 tbody.appendChild(tr);
             });
 
-            // Totals
             const tva = totalHT * 0.20;
             const ttc = totalHT + tva;
 
@@ -564,7 +558,6 @@
             document.getElementById('out_words').innerText = document.getElementById('in_words').value;
         }
 
-        // Direct PDF Download
         function downloadPDF() {
             const element = document.getElementById('invoice_page');
             const facNum = document.getElementById('in_facture').value || 'Facture';
@@ -580,7 +573,6 @@
             html2pdf().set(opt).from(element).save();
         }
 
-        // Initial setup
         renderVehiclesList();
         toggleClientType();
         renderInvoice();
