@@ -111,7 +111,11 @@
         </div>
         <div class="input-group">
             <label>Mode de règlement</label>
-            <input type="text" id="in_mode_reg" value="Virement bancaire" oninput="renderInvoice()">
+            <select id="in_mode_reg" onchange="renderInvoice()">
+                <option value="Virement bancaire">Virement bancaire</option>
+                <option value="Espèces">Espèces</option>
+                <option value="Chèque">Chèque</option>
+            </select>
         </div>
         
         <h2>Informations Client</h2>
@@ -131,6 +135,7 @@
             <input type="text" id="in_client_address" value="45 Avenue des Forces Armées Royales, Rabat" oninput="renderInvoice()">
         </div>
         
+        <!-- Company fields -->
         <div id="company_inputs">
             <div class="input-group">
                 <label>ICE</label>
@@ -142,10 +147,20 @@
             </div>
         </div>
 
+        <!-- Normal Person fields -->
         <div id="person_inputs" style="display: none;">
-            <div class="input-group">
-                <label>CIN</label>
-                <input type="text" id="in_client_cin" value="A123456" oninput="renderInvoice()">
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1;">
+                    <label>Type de Pièce</label>
+                    <select id="in_client_id_type" onchange="renderInvoice()">
+                        <option value="CIN">CIN</option>
+                        <option value="Passeport">Passeport</option>
+                    </select>
+                </div>
+                <div class="input-group" style="flex:2;">
+                    <label>Numéro</label>
+                    <input type="text" id="in_client_id_val" value="A123456" oninput="renderInvoice()">
+                </div>
             </div>
             <div class="input-group">
                 <label>N° de Permis</label>
@@ -210,7 +225,8 @@
                         <p>RC : <span id="out_client_rc"></span></p>
                     </div>
                     <div id="out_person_details" style="margin-top:12px; display:none;">
-                        <p>CIN : <span id="out_client_cin"></span></p>
+                        <!-- Dynamic Label (CIN or Passeport) -->
+                        <p><span id="out_client_id_label">CIN</span> : <span id="out_client_id_value"></span></p>
                         <p>N° Permis : <span id="out_client_permis"></span></p>
                     </div>
                 </div>
@@ -239,7 +255,7 @@
                     </div>
                     <div class="payment-instructions">
                         <div class="title">INSTRUCTIONS DE PAIEMENT</div>
-                        Merci d'effectuer le <span id="out_mode_inst" style="text-transform:lowercase;"></span> en précisant le numéro de facture <strong id="out_facture_inst"></strong> en motif de paiement.
+                        Merci d'effectuer le <span id="out_mode_inst" style="font-weight:bold;"></span> en précisant le numéro de facture <strong id="out_facture_inst"></strong> en motif de paiement.
                     </div>
                 </div>
                 <div class="totals-right">
@@ -272,13 +288,18 @@
 
     <!-- SCRIPT LOGIC -->
     <script>
-        const CAR_MODELS = ['DACIA LOGAN', 'DACIA SANDERO', 'CLIO 5', 'PEUGEOT 208'];
-        const CAR_PLATES = ['72921-T-1', '59757-T-1', '59755-T-1', '59756-T-1', '59759-T-1', '59758-T-1', '63398-T-1', '72920-T-1', '59214-T-1', '59217-T-1'];
+        // SMART FLEET DATABASE
+        const FLEET = {
+            "DACIA LOGAN": ["59755-T-1", "59756-T-1", "59757-T-1"],
+            "DACIA SANDERO": ["72921-T-1", "876523WW"],
+            "CLIO 5": ["59758-T-1", "59759-T-1", "72920-T-1", "63398-T-1", "876522WW"],
+            "PEUGEOT 208": ["59214-T-1", "59217-T-1"]
+        };
 
         let vehicles = [
             {
                 name: "DACIA LOGAN",
-                plate: "72921-T-1",
+                plate: "59755-T-1",
                 start: "01/09/2026",
                 end: "16/09/2026",
                 qty: 15,
@@ -290,7 +311,6 @@
             return val.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DH';
         }
 
-        // Custom Date Parser for JJ/MM/AAAA or JJ-MM-AAAA
         function parseDateString(dateStr) {
             if(!dateStr) return null;
             let parts = dateStr.split(/[\/\-]/);
@@ -318,8 +338,9 @@
             container.innerHTML = '';
 
             vehicles.forEach((v, index) => {
-                let carOptions = CAR_MODELS.map(m => `<option value="${m}" ${v.name === m ? 'selected' : ''}>${m}</option>`).join('');
-                let plateOptions = CAR_PLATES.map(p => `<option value="${p}" ${v.plate === p ? 'selected' : ''}>${p}</option>`).join('');
+                let carOptions = Object.keys(FLEET).map(m => `<option value="${m}" ${v.name === m ? 'selected' : ''}>${m}</option>`).join('');
+                // Only load plates belonging to the selected car model
+                let plateOptions = FLEET[v.name].map(p => `<option value="${p}" ${v.plate === p ? 'selected' : ''}>${p}</option>`).join('');
 
                 const card = document.createElement('div');
                 card.className = 'vehicle-card';
@@ -366,7 +387,8 @@
         }
 
         function addVehicle() {
-            vehicles.push({ name: CAR_MODELS[0], plate: CAR_PLATES[0], start: "", end: "", qty: 1, ttc: 0 });
+            let firstCar = Object.keys(FLEET)[0];
+            vehicles.push({ name: firstCar, plate: FLEET[firstCar][0], start: "", end: "", qty: 1, ttc: 0 });
             renderVehiclesList();
             renderInvoice();
         }
@@ -380,11 +402,16 @@
         function updateVehicleData(index, field, value) {
             vehicles[index][field] = value;
             
+            // If they change the car model, automatically select the first plate for that new model
+            if (field === 'name') {
+                vehicles[index].plate = FLEET[value][0];
+                renderVehiclesList();
+            }
+
             if(field === 'start' || field === 'end') {
                 let d = calculateDays(vehicles[index].start, vehicles[index].end);
                 if(d >= 0) {
                     vehicles[index].qty = d; 
-                    // Update input value immediately without re-rendering entire list (keeps typing smooth)
                     document.querySelectorAll('.vehicle-card')[index].querySelectorAll('input[type="number"]')[0].value = d;
                 }
             }
@@ -442,14 +469,24 @@
             document.getElementById('out_facture_inst').innerText = document.getElementById('in_facture').value;
             document.getElementById('out_date').innerText = document.getElementById('in_date').value;
             document.getElementById('out_date_ech').innerText = document.getElementById('in_date_ech').value;
-            document.getElementById('out_mode_reg').innerText = document.getElementById('in_mode_reg').value;
-            document.getElementById('out_mode_inst').innerText = document.getElementById('in_mode_reg').value;
+            
+            // Payment Mode Logic
+            let mode = document.getElementById('in_mode_reg').value;
+            document.getElementById('out_mode_reg').innerText = mode;
+            let modeText = "virement bancaire";
+            if(mode === "Espèces") modeText = "paiement en espèces";
+            if(mode === "Chèque") modeText = "paiement par chèque";
+            document.getElementById('out_mode_inst').innerText = modeText;
 
+            // Client Info
             document.getElementById('out_client_name').innerText = document.getElementById('in_client_name').value;
             document.getElementById('out_client_address').innerText = document.getElementById('in_client_address').value;
             document.getElementById('out_client_ice').innerText = document.getElementById('in_client_ice').value;
             document.getElementById('out_client_rc').innerText = document.getElementById('in_client_rc').value;
-            document.getElementById('out_client_cin').innerText = document.getElementById('in_client_cin').value;
+            
+            // Person Info Updates
+            document.getElementById('out_client_id_label').innerText = document.getElementById('in_client_id_type').value;
+            document.getElementById('out_client_id_value').innerText = document.getElementById('in_client_id_val').value;
             document.getElementById('out_client_permis').innerText = document.getElementById('in_client_permis').value;
 
             const tbody = document.getElementById('invoice_items_body');
