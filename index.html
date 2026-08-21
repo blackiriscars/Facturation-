@@ -29,7 +29,7 @@
         .btn-delete { background-color: #ef4444; color: white; border: none; padding: 2px 6px; font-size: 10px; border-radius: 3px; cursor: pointer; }
         .preview-area { flex-grow: 1; padding: 30px; display: flex; justify-content: center; overflow-y: auto; background-color: #334155; }
 
-        /* INVOICE EXACT A4 TEMPLATE - UNCHANGED DESIGN */
+        /* INVOICE EXACT A4 TEMPLATE */
         .page { width: 210mm; min-height: 296mm; padding: 15mm 15mm 25mm 15mm; background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.3); position: relative; }
         .header { display: flex; justify-content: space-between; margin-bottom: 35px; }
         .header-left { width: 58%; }
@@ -280,7 +280,7 @@
                 name: "DACIA LOGAN",
                 plate: "72921-T-1",
                 start: "2026-09-01",
-                end: "2026-09-15",
+                end: "2026-09-16",
                 qty: 15,
                 ttc: 5400
             }
@@ -290,14 +290,14 @@
             return val.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DH';
         }
 
-        // Logic to calculate days inclusive of start and end date
+        // Fixed days calculation: End Date - Start Date (no longer adds +1)
         function calculateDays(startStr, endStr) {
             if(!startStr || !endStr) return 0;
             let d1 = new Date(startStr);
             let d2 = new Date(endStr);
             let diff = d2 - d1;
             if(diff < 0) return 0;
-            return Math.floor(diff / (1000 * 60 * 60 * 24)) + 1; 
+            return Math.floor(diff / (1000 * 60 * 60 * 24)); 
         }
 
         function renderVehiclesList() {
@@ -374,11 +374,10 @@
         function updateVehicleData(index, field, value) {
             vehicles[index][field] = value;
             
-            // Auto calculate days if dates change
             if(field === 'start' || field === 'end') {
                 let d = calculateDays(vehicles[index].start, vehicles[index].end);
-                if(d > 0) vehicles[index].qty = d;
-                renderVehiclesList(); // refresh UI to show new qty
+                if(d >= 0) vehicles[index].qty = d; // Set to exactly the calculated difference
+                renderVehiclesList();
             }
             renderInvoice();
         }
@@ -431,7 +430,6 @@
         }
 
         function renderInvoice() {
-            // Text Variables
             document.getElementById('out_facture').innerText = document.getElementById('in_facture').value;
             document.getElementById('out_facture_inst').innerText = document.getElementById('in_facture').value;
             document.getElementById('out_date').innerText = document.getElementById('in_date').value;
@@ -456,27 +454,28 @@
                 let ttc = parseFloat(v.ttc) || 0;
                 let qty = parseFloat(v.qty) || 0;
                 
-                // Reverse Math Engine
                 let ht = ttc / 1.20;
                 let unit_ht = qty > 0 ? (ht / qty) : 0;
                 
                 globalTotalTTC += ttc;
                 globalTotalHT += ht;
 
-                // Format Dates for invoice (DD/MM - DD/MM)
+                // Format Dates for invoice (JJ/MM/YY - JJ/MM/YY)
                 let periodText = "";
                 if(v.start && v.end) {
                     let d1 = new Date(v.start);
                     let d2 = new Date(v.end);
                     let pad = num => num.toString().padStart(2, '0');
-                    periodText = `${pad(d1.getDate())}/${pad(d1.getMonth()+1)} - ${pad(d2.getDate())}/${pad(d2.getMonth()+1)}`;
+                    let yy1 = d1.getFullYear().toString().slice(-2);
+                    let yy2 = d2.getFullYear().toString().slice(-2);
+                    periodText = `${pad(d1.getDate())}/${pad(d1.getMonth()+1)}/${yy1} - ${pad(d2.getDate())}/${pad(d2.getMonth()+1)}/${yy2}`;
                 }
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>
                         <div class="item-title">Location Véhicule - ${v.name}</div>
-                        <div class="item-desc">Immatriculation : ${v.plate} | Assurance tous risques incluse</div>
+                        <div class="item-desc">Immatriculation : ${v.plate}</div>
                     </td>
                     <td class="center">${periodText}</td>
                     <td class="center">${qty}</td>
@@ -486,7 +485,6 @@
                 tbody.appendChild(tr);
             });
 
-            // Update Totals
             let globalTVA = globalTotalTTC - globalTotalHT;
 
             document.getElementById('out_total_ht').innerText = formatDH(globalTotalHT);
@@ -494,7 +492,6 @@
             document.getElementById('out_total_ttc').innerText = formatDH(globalTotalTTC);
             document.getElementById('out_words_num').innerText = globalTotalTTC.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             
-            // Auto-generate words
             let textValue = NumberToLetter(globalTotalTTC) + " dirhams";
             document.getElementById('in_words').value = textValue;
             document.getElementById('out_words').innerText = textValue;
@@ -507,7 +504,6 @@
             html2pdf().set(opt).from(element).save();
         }
 
-        // Boot up
         renderVehiclesList();
         toggleClientType();
         renderInvoice();
