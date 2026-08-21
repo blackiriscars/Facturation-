@@ -279,8 +279,8 @@
             {
                 name: "DACIA LOGAN",
                 plate: "72921-T-1",
-                start: "2026-09-01",
-                end: "2026-09-16",
+                start: "01/09/2026",
+                end: "16/09/2026",
                 qty: 15,
                 ttc: 5400
             }
@@ -290,11 +290,24 @@
             return val.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DH';
         }
 
-        // Fixed days calculation: End Date - Start Date (no longer adds +1)
+        // Custom Date Parser for JJ/MM/AAAA or JJ-MM-AAAA
+        function parseDateString(dateStr) {
+            if(!dateStr) return null;
+            let parts = dateStr.split(/[\/\-]/);
+            if(parts.length === 3) {
+                let d = parseInt(parts[0], 10);
+                let m = parseInt(parts[1], 10) - 1;
+                let y = parseInt(parts[2], 10);
+                if(y < 100) y += 2000;
+                return new Date(y, m, d);
+            }
+            return null;
+        }
+
         function calculateDays(startStr, endStr) {
-            if(!startStr || !endStr) return 0;
-            let d1 = new Date(startStr);
-            let d2 = new Date(endStr);
+            let d1 = parseDateString(startStr);
+            let d2 = parseDateString(endStr);
+            if(!d1 || !d2) return 0;
             let diff = d2 - d1;
             if(diff < 0) return 0;
             return Math.floor(diff / (1000 * 60 * 60 * 24)); 
@@ -329,21 +342,21 @@
                     </div>
                     <div style="display:flex; gap:10px;">
                         <div class="input-group" style="flex:1;">
-                            <label>Date de début</label>
-                            <input type="date" value="${v.start}" onchange="updateVehicleData(${index}, 'start', this.value)">
+                            <label>Début (JJ/MM/AAAA)</label>
+                            <input type="text" placeholder="ex: 01/09/2026" value="${v.start}" oninput="updateVehicleData(${index}, 'start', this.value)">
                         </div>
                         <div class="input-group" style="flex:1;">
-                            <label>Date de fin</label>
-                            <input type="date" value="${v.end}" onchange="updateVehicleData(${index}, 'end', this.value)">
+                            <label>Fin (JJ/MM/AAAA)</label>
+                            <input type="text" placeholder="ex: 16/09/2026" value="${v.end}" oninput="updateVehicleData(${index}, 'end', this.value)">
                         </div>
                     </div>
                     <div style="display:flex; gap:10px;">
                         <div class="input-group" style="flex:1;">
-                            <label>Jours Calculés (Modifiable)</label>
+                            <label>Jours Calculés</label>
                             <input type="number" value="${v.qty}" oninput="updateVehicleData(${index}, 'qty', this.value)">
                         </div>
                         <div class="input-group" style="flex:1;">
-                            <label>Total TTC de ce véhicule</label>
+                            <label>Total TTC (DH)</label>
                             <input type="number" value="${v.ttc}" oninput="updateVehicleData(${index}, 'ttc', this.value)">
                         </div>
                     </div>
@@ -353,14 +366,7 @@
         }
 
         function addVehicle() {
-            vehicles.push({
-                name: CAR_MODELS[0],
-                plate: CAR_PLATES[0],
-                start: "",
-                end: "",
-                qty: 1,
-                ttc: 0
-            });
+            vehicles.push({ name: CAR_MODELS[0], plate: CAR_PLATES[0], start: "", end: "", qty: 1, ttc: 0 });
             renderVehiclesList();
             renderInvoice();
         }
@@ -376,8 +382,11 @@
             
             if(field === 'start' || field === 'end') {
                 let d = calculateDays(vehicles[index].start, vehicles[index].end);
-                if(d >= 0) vehicles[index].qty = d; // Set to exactly the calculated difference
-                renderVehiclesList();
+                if(d >= 0) {
+                    vehicles[index].qty = d; 
+                    // Update input value immediately without re-rendering entire list (keeps typing smooth)
+                    document.querySelectorAll('.vehicle-card')[index].querySelectorAll('input[type="number"]')[0].value = d;
+                }
             }
             renderInvoice();
         }
@@ -391,7 +400,6 @@
             document.getElementById('out_person_details').style.display = isEntreprise ? 'none' : 'block';
         }
 
-        // --- French Number to Words Converter ---
         function NumberToLetter(valeur) {
             if (valeur === 0) return "zéro";
             let entier = Math.floor(valeur);
@@ -460,11 +468,11 @@
                 globalTotalTTC += ttc;
                 globalTotalHT += ht;
 
-                // Format Dates for invoice (JJ/MM/YY - JJ/MM/YY)
                 let periodText = "";
-                if(v.start && v.end) {
-                    let d1 = new Date(v.start);
-                    let d2 = new Date(v.end);
+                let d1 = parseDateString(v.start);
+                let d2 = parseDateString(v.end);
+                
+                if(d1 && d2) {
                     let pad = num => num.toString().padStart(2, '0');
                     let yy1 = d1.getFullYear().toString().slice(-2);
                     let yy2 = d2.getFullYear().toString().slice(-2);
