@@ -121,14 +121,14 @@ function regions(c) {
   });
 }
 
-async function openReader(signal, progress) {
+async function openReader(signal, progress, langs = ["fra", "eng"]) {
   const { default: T } = await import("./vendor/ocr/tesseract.min.js");
   signal.throwIfAborted();
   let failed;
   const failure = new Promise((_, reject) => {
     failed = () => reject(new Error("ocr"));
   });
-  const loading = T.createWorker(["fra", "eng", "ara"], T.OEM.LSTM_ONLY, {
+  const loading = T.createWorker(langs, T.OEM.LSTM_ONLY, {
     workerPath: asset("ocr/worker.min.js"),
     corePath: asset("ocr/"),
     langPath: asset("ocr/"),
@@ -157,11 +157,16 @@ async function openReader(signal, progress) {
       signal.removeEventListener("abort", stop);
       reader.terminate();
     },
-    async read(c) {
+    async read(c, block = false) {
       const result = await Promise.race([
         reader.recognize(
           c,
-          { tessedit_pageseg_mode: T.PSM.SPARSE_TEXT, user_defined_dpi: "300" },
+          {
+            tessedit_pageseg_mode: block
+              ? T.PSM.SINGLE_BLOCK
+              : T.PSM.SPARSE_TEXT,
+            user_defined_dpi: "300",
+          },
           { text: true, blocks: true },
         ),
         failure,
@@ -175,11 +180,17 @@ async function recognize(c, reader, signal) {
   // Try other orientations only on weak reads. A scan may contain two
   // different orientations, so this runs separately on each detected card.
   let best;
-  for (const angle of [0, 180, 90, 270]) {
+  for (const angle of c.height > c.width ? [0, 90, 270] : [0, 180]) {
     signal.throwIfAborted();
-    const turned = turn(c, angle);
+    const frame = turn(c, angle);
+    const scale = Math.min(1, 1550 / Math.max(frame.width, frame.height));
+    const turned = canvas(frame.width * scale, frame.height * scale);
+    const context = turned.getContext("2d");
+    context.filter = "grayscale(1) contrast(1.26)";
+    context.drawImage(frame, 0, 0, turned.width, turned.height);
+    if (frame !== c) release(frame);
     const { text, confidence, blocks } = await reader.read(turned);
-    if (turned !== c) release(turned);
+    release(turned);
     const fields = extractFields(text);
     // OCR confidence is a hint for review, never an identity check.
     const weakWords = (blocks ?? [])
@@ -217,7 +228,7 @@ async function recognize(c, reader, signal) {
 }
 
 export class ScanError extends Error {}
-export async function scan(files, signal, report, add) {
+export async function scan(files, signal, report, add, onRead, chosen) {
   let reader,
     count = 0,
     status = "";
@@ -225,41 +236,22 @@ export async function scan(files, signal, report, add) {
     status = message;
     report(message);
   };
+  const pages = [];
   async function processPage(c, text = "") {
     try {
       const nativeFields = extractFields(text);
-      if (new Set(nativeFields.map((f) => f.field)).size >= 2) {
-        add({ image: await asJpeg(c), text, fields: nativeFields });
-        return;
-      }
-      if (!reader) {
-        say("Préparation du lecteur…");
-        reader = await openReader(signal, (p) =>
-          report(status + " · " + p + " %"),
-        );
-      }
-      const sections = regions(c);
-      for (const [i, section] of sections.entries()) {
+      const sections = nativeFields.length ? [c] : regions(c);
+      for (const section of sections) {
         signal.throwIfAborted();
-        say(
-          "Lecture de la page " +
-            count +
-            (sections.length > 1 ? " · zone " + (i + 1) + "/2" : ""),
-        );
-        const best = await recognize(section, reader, signal);
-        const preview = turn(section, best.angle);
-        const image = await asJpeg(preview);
-        if (preview !== section) release(preview);
+        const item = {
+          image: await asJpeg(section),
+          text,
+          fields: nativeFields,
+          done: new Set(nativeFields.map((f) => f.field)).size >= 2,
+        };
+        pages.push(item);
+        add(item);
         if (section !== c) release(section);
-        const includeLayer = sections.length === 1 && nativeFields.length;
-        const fields = includeLayer
-          ? [...best.fields, ...nativeFields]
-          : best.fields;
-        add({
-          image,
-          text: best.text + (includeLayer ? "\n" + text : ""),
-          fields,
-        });
       }
     } finally {
       release(c);
@@ -318,7 +310,71 @@ export async function scan(files, signal, report, add) {
         await processPage(await imagePage(file));
       }
     }
+    signal.throwIfAborted();
+    onRead();
+    const queue = pages.map((page, i) => i).filter((i) => !pages[i].done);
+    if (!queue.length) return;
+    say("Préparation du lecteur…");
+    reader = await openReader(signal, (p) => report(status + " · " + p + " %"));
+    while (queue.length) {
+      signal.throwIfAborted();
+      const priority = queue.indexOf(chosen());
+      const [i] = queue.splice(Math.max(0, priority), 1);
+      say("Lecture du document " + (i + 1) + " / " + pages.length);
+      const c = await imagePage(pages[i].image);
+      try {
+        const best = await recognize(c, reader, signal);
+        signal.throwIfAborted();
+        const fields = [...pages[i].fields, ...best.fields];
+        onRead(i, {
+          text: best.text || pages[i].text,
+          fields,
+          angle: best.angle,
+        });
+      } finally {
+        release(c);
+      }
+    }
   } finally {
     reader?.close();
+  }
+}
+
+// A targeted selection uses a single high-contrast pass, including small print.
+export async function regionText(image, angle, rect, signal, task) {
+  const src = await imagePage(image);
+  const rotated = turn(src, angle % 360);
+  const w = rotated.width * rect.w,
+    h = rotated.height * rect.h;
+  const scale = Math.min(3, 1800 / Math.max(w, h));
+  const crop = canvas(w * scale + 26, h * scale + 26);
+  const ctx = crop.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, crop.width, crop.height);
+  ctx.filter = "grayscale(1) contrast(1.5)";
+  ctx.drawImage(
+    rotated,
+    rotated.width * rect.x,
+    rotated.height * rect.y,
+    w,
+    h,
+    13,
+    13,
+    w * scale,
+    h * scale,
+  );
+  release(src);
+  if (rotated !== src) release(rotated);
+  const engine = await openReader(
+    signal,
+    () => {},
+    task === "address" ? ["fra", "ara"] : ["fra", "eng"],
+  );
+  try {
+    const result = await engine.read(crop, true);
+    return result.text.replace(/\\s+/g, " ").trim();
+  } finally {
+    release(crop);
+    engine.close();
   }
 }

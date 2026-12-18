@@ -51,12 +51,13 @@ dialog.innerHTML = `
    <button type="button" id="review-zoom" title="Zoom" aria-label="Agrandir le document">${icon("M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14m5 12 5 5M8 11h6M11 8v6")}</button>
   </div>
   <div id="review-viewer">
-    <div id="review-paper"><img id="review-image" alt="Document en cours de vérification"></div>
+    <div id="review-paper"><img id="review-image" alt="Document en cours de vérification" draggable="false"><i id="review-zone" hidden></i></div>
     <pre id="review-text" dir="auto" hidden></pre>
   </div>
   <div id="review-pages" aria-label="Aperçus"></div>
  </section>
  <section id="review-fields">
+   <div id="review-busy" role="status"></div><p id="review-guide" role="status"></p>
    <p id="review-tip">Comparez les champs au document avant de confirmer.</p>
    <div id="review-selection" hidden></div>
    <form id="review-form" autocomplete="off" onsubmit="return false">
@@ -66,7 +67,8 @@ dialog.innerHTML = `
      <div><label for="review-${key}">${labels[key]}</label>
      <span id="review-note-${key}"></span></div>
      <div>${key === "id" ? '<select id="review-type" aria-label="Type de pièce"><option>CIN</option><option>Passeport</option></select>' : ""}
-     <input type="text" id="review-${key}" dir="auto" spellcheck="false" placeholder="À compléter"></div>
+     <input type="text" id="review-${key}" dir="auto" spellcheck="false" placeholder="À compléter">
+     <button type="button" class="choose-zone" data-target="${key}" title="Encadrer sur le document" aria-label="Encadrer · ${labels[key]}">${icon("M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m4-3h8")}</button></div>
      <div class="review-options" id="choices-${key}"></div>
    </div>`,
      )
@@ -89,6 +91,7 @@ function clearClient() {
 function refreshClient() {
   window.toggleClientType();
   window.renderInvoice();
+  window.dispatchEvent(new Event("client-edit"));
 }
 byId("scan-clear").onclick = () => {
   if (
@@ -106,6 +109,8 @@ byId("scan-clear").onclick = () => {
 function finish() {
   if (!session) return;
   session.abort.abort();
+  resetZone();
+  field("busy").textContent = "";
   for (const p of session.pages) URL.revokeObjectURL(p.url);
   session = null;
   for (const key of keys) {
@@ -208,6 +213,7 @@ field("text-button").onclick = () => {
   setView();
 };
 field("rotate").onclick = () => {
+  session.pages[session.index].rotated = true;
   session.pages[session.index].rotation += 90;
   setView();
 };
@@ -222,7 +228,11 @@ function validate() {
   );
   const hasData = keys.some((k) => field(k).value.trim());
   field("apply").disabled =
-    !session.pages.some((p) => p.include) || !hasData || incomplete;
+    session.loading ||
+    session.reading ||
+    !session.pages.some((p) => p.include) ||
+    !hasData ||
+    incomplete;
 }
 function annotate(key, candidate) {
   const note = byId("review-note-" + key);
@@ -247,8 +257,15 @@ function annotate(key, candidate) {
   }
   validate();
 }
-for (const k of keys) field(k).oninput = () => annotate(k);
-field("type").onchange = () => annotate("id");
+for (const k of keys)
+  field(k).oninput = () => {
+    session.manual.add(k);
+    annotate(k);
+  };
+field("type").onchange = () => {
+  session.manual.add("id");
+  annotate("id");
+};
 function choose(key, c) {
   field(key).value = c?.value || "";
   if (key === "id") field("type").value = c?.type || "CIN";
@@ -261,8 +278,10 @@ function populate() {
     const choices = fields[k];
     const list = byId("choices-" + k);
     list.replaceChildren();
-    choose(k, choices.length === 1 ? choices[0] : null);
-    if (choices.length > 1)
+    const weak = k === "address" && choices[0]?.uncertain;
+    if (!session.manual.has(k))
+      choose(k, choices.length === 1 && !weak ? choices[0] : null);
+    if (choices.length > 1 || weak)
       for (const c of choices) {
         const b = document.createElement("button");
         b.type = "button";
@@ -279,16 +298,22 @@ function populate() {
   field("tip").className = mixed || none ? "notice" : "";
   field("tip").textContent = mixed
     ? "Plusieurs identités ou numéros possibles. Cochez uniquement les documents du même client avant de corriger les champs."
-    : none
-      ? "Aucune information reconnue. Consultez le document et complétez les champs à la main."
-      : "Vérifiez les informations et corrigez-les si nécessaire.";
+    : session.loading
+      ? "Vous pouvez déjà corriger les champs ou encadrer une zone."
+      : none
+        ? "Aucune information reconnue. Consultez le document et complétez les champs à la main."
+        : "Vérifiez les champs ou cliquez sur l’icône à droite pour encadrer une zone.";
   validate();
 }
 function review() {
   session.ready = true;
   const { pages } = session;
   const options = suggestions(pages);
-  const mixed = ["name", "id", "permis"].some((k) => options[k].length > 1);
+  field("pages").replaceChildren();
+  field("selection").replaceChildren();
+  const mixed =
+    !session.loading &&
+    ["name", "id", "permis"].some((k) => options[k].length > 1);
   field("selection").hidden = !mixed;
   pages.forEach((p, i) => {
     const view = document.createElement("button");
@@ -314,6 +339,7 @@ function review() {
       ),
     );
     box.onchange = () => {
+      session.manual.clear();
       p.include = box.checked;
       showPage(i);
       populate();
@@ -325,19 +351,21 @@ function review() {
   field("main").hidden = field("apply").hidden = false;
   dialog.classList.add("ready");
   populate();
-  showPage(0);
+  if (session.index === undefined) showPage(0);
+  else setView();
 }
 async function start(files) {
   if (!files.length || session) return;
   const abort = new AbortController();
-  session = { pages: [], abort };
+  session = { pages: [], abort, manual: new Set(), loading: true };
   dialog.classList.remove("ready");
   field("title").textContent = "Lecture des documents";
   field("main").hidden = field("apply").hidden = field("retry").hidden = true;
   field("progress").hidden = field("spinner").hidden = false;
   field("help").textContent = "Le premier chargement peut prendre un moment.";
   const report = (s) => {
-    if (!abort.signal.aborted) field("status").textContent = s;
+    if (!abort.signal.aborted)
+      field(session.ready ? "busy" : "status").textContent = s;
   };
   report("Préparation…");
   dialog.showModal();
@@ -360,23 +388,50 @@ async function start(files) {
       throw new Error();
     }
     const { scan, ScanError } = await import("./scanner.js");
-    await scan(files, abort.signal, report, (p) => {
-      if (!abort.signal.aborted)
-        session.pages.push({
-          text: p.text,
-          fields: p.fields,
-          url: URL.createObjectURL(p.image),
-          include: true,
-          rotation: 0,
-        });
-    }).catch((e) => {
+    await scan(
+      files,
+      abort.signal,
+      report,
+      (p) => {
+        if (!abort.signal.aborted)
+          session.pages.push({
+            image: p.image,
+            text: p.text,
+            fields: p.fields,
+            url: URL.createObjectURL(p.image),
+            include: true,
+            rotation: 0,
+          });
+      },
+      (i, result) => {
+        if (abort.signal.aborted) return;
+        if (i === undefined) {
+          review();
+          return;
+        }
+        const page = session.pages[i];
+        Object.assign(page, { text: result.text, fields: result.fields });
+        if (!page.rotated) page.rotation = result.angle;
+        if (i === session.index && !session.drag) setView();
+        populate();
+      },
+      () => session?.index,
+    ).catch((e) => {
       if (e instanceof ScanError) error = e.message;
       throw e;
     });
     if (abort.signal.aborted) return;
     if (!session.pages.length) throw new Error();
+    session.loading = false;
+    field("busy").textContent = "";
     review();
   } catch {
+    if (!abort.signal.aborted && session.ready) {
+      session.loading = false;
+      field("busy").textContent = "Lecture partielle. Vérifiez les documents.";
+      review();
+      return;
+    }
     if (abort.signal.aborted) return;
     abort.abort();
     dialog.classList.remove("ready");
@@ -422,3 +477,116 @@ panel.parentElement.addEventListener("input", (e) => {
     message.textContent = "Lecture sur cet appareil";
 });
 panel.hidden = false;
+
+const paper = field("paper"),
+  zone = field("zone");
+function resetZone(message = "") {
+  session.target = null;
+  session.drag = null;
+  paper.classList.remove("selecting");
+  zone.hidden = true;
+  field("guide").textContent = message;
+  for (const b of dialog.querySelectorAll(".choose-zone"))
+    b.setAttribute("aria-pressed", "false");
+}
+for (const b of dialog.querySelectorAll(".choose-zone"))
+  b.onclick = () => {
+    if (session.reading) return;
+    const k = b.dataset.target;
+    if (session.target === k) return resetZone();
+    resetZone(
+      "Encadrez " + labels[k].toLowerCase() + " sur l’image, sans le libellé.",
+    );
+    session.target = k;
+    session.text = false;
+    setView();
+    paper.classList.add("selecting");
+    b.setAttribute("aria-pressed", "true");
+  };
+function point(e) {
+  const r = paper.getBoundingClientRect();
+  const unit = (x) => Math.max(0, Math.min(x, 1));
+  return {
+    x: unit((e.clientX - r.x) / r.width),
+    y: unit((e.clientY - r.y) / r.height),
+  };
+}
+paper.onpointerdown = (e) => {
+  if (!session.target || session.reading) return;
+  e.preventDefault();
+  paper.setPointerCapture(e.pointerId);
+  session.drag = point(e);
+  session.pages[session.index].rotated = true;
+};
+paper.onpointermove = (e) => {
+  if (!session?.drag) return;
+  const a = session.drag,
+    b = point(e);
+  const r = {
+    x: Math.min(a.x, b.x),
+    y: Math.min(a.y, b.y),
+    w: Math.abs(a.x - b.x),
+    h: Math.abs(a.y - b.y),
+  };
+  Object.assign(zone.style, {
+    left: r.x * 100 + "%",
+    top: r.y * 100 + "%",
+    width: r.w * 100 + "%",
+    height: r.h * 100 + "%",
+  });
+  zone.hidden = false;
+  return r;
+};
+paper.onpointercancel = () => resetZone();
+paper.addEventListener(
+  "click",
+  (e) => {
+    if (session.target || session.reading) e.stopPropagation();
+  },
+  true,
+);
+paper.onpointerup = async (e) => {
+  if (!session?.drag) return;
+  const rect = paper.onpointermove(e),
+    job = session,
+    k = job.target;
+  job.drag = null;
+  if (rect.w < 0.025 || rect.h < 0.012) {
+    zone.hidden = true;
+    return;
+  }
+  const p = job.pages[job.index];
+  job.reading = true;
+  validate();
+  field("guide").textContent = "Lecture de la sélection…";
+  const prior = field(k).value;
+  try {
+    const { regionText } = await import("./scanner.js");
+    const text = await regionText(
+      p.image,
+      p.rotation,
+      rect,
+      job.abort.signal,
+      k,
+    );
+    if (job !== session) return;
+    if (!text)
+      return resetZone(
+        "Zone illisible. Resserrez le cadre ou saisissez le texte.",
+      );
+    if (prior === field(k).value) {
+      job.manual.add(k);
+      field(k).value = text;
+      annotate(k);
+    }
+    resetZone("Vérifiez le texte sélectionné.");
+  } catch {
+    if (job === session)
+      resetZone("Lecture impossible. Corrigez le champ à la main.");
+  } finally {
+    if (session === job) {
+      job.reading = false;
+      validate();
+    }
+  }
+};

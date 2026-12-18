@@ -131,11 +131,17 @@ export function extractFields(text) {
     const addr = raw.match(
       /^(?:8\s*[.)]\s*|adresse(?:\s*\/\s*address)?\b|address\b|domicile\b|العنوان)(.*)$/i,
     );
-    if (addr) {
+    const registry =
+      /état civil|etat civil|acte de naissance|registre|extrait|civil status|numéro d.acte|الحالة المدنية/i;
+    const extra =
+      /^(?:profession|groupe|fonction|nom|pr[ée]nom|[ée]pou|[ée]tat|fille|fils|t[ée]l|lieu|nationalit|n[°º]|num[ée]ro|autorité|date|province|arrondissement|signe|commune de naissance|[a-zà-ÿ ]{2,28}\s*[:：]|[0-9]{1,2}[.)]\s)/i;
+    if (addr && (!/^8/.test(row) || permit)) {
       const parts = [trim(addr[1])].filter(Boolean);
       for (const part of lines.slice(i + 1, i + 4)) {
         if (
           parts.length >= 3 ||
+          extra.test(part) ||
+          registry.test(part) ||
           isLabel(part) ||
           part.includes("<") ||
           permitHeading.test(part) ||
@@ -152,13 +158,24 @@ export function extractFields(text) {
       }
       let address = parts.join(" ");
       if (/[A-Za-z]{3}/.test(address)) address = latin(address);
-      if (address.length >= 4 && !isLabel(address) && !address.includes("<"))
+      if (
+        address.length >= 5 &&
+        /[\p{L}]{3}/u.test(address) &&
+        !isLabel(address) &&
+        !address.includes("<") &&
+        !registry.test(address) &&
+        !/\d+\s*[/]\s*\d+\s*[/]|[|<>]|[:：]/.test(address) &&
+        address.length <= 145
+      )
         add("address", address);
     }
     const line = fold(row);
+    if (registry.test(raw) || addr) continue;
     const slash = line.match(licensePattern);
     if (
       slash &&
+      (permitHeading.test(flat) ||
+        (!card && /^\d{4,9}\s*\/\s*\d{1,3}$/.test(line))) &&
       !/(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}\/\d{1,2}\/\d{1,2})/.test(line)
     ) {
       add("permis", slash[1].replace(/\s/g, ""));

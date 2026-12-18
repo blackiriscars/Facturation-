@@ -7,6 +7,8 @@
     <script src="./vendor/export/html2pdf.bundle.min.js"></script>
     <link rel="stylesheet" href="./client-import.css">
     <script type="module" src="./client-import.js"></script>
+    <link rel="stylesheet" href="./factures.css">
+    <script type="module" src="./factures.js"></script>
     <style>
         * { box-sizing: border-box; }
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #1e293b; display: flex; color: #333; }
@@ -99,6 +101,8 @@
     <!-- CONTROL PANEL -->
     <div class="no-print">
         <h2>Détails Facture</h2>
+        <div class="mini" id="iris-nav" hidden></div>
+        <small id="draft-state" role="status"></small>
         <div class="input-group">
             <label>N° Facture</label>
             <input type="text" id="in_facture" value="FACT-2026-0089" oninput="renderInvoice()">
@@ -121,6 +125,7 @@
         </div>
         
         <h2>Informations Client</h2>
+        <div class="mini" id="contact-tools" hidden></div>
         <div id="client-import" hidden>
             <input id="scan-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
             <button id="scan-open" type="button">
@@ -187,12 +192,18 @@
         <div id="vehicles_container"></div>
         <button class="btn-add" onclick="addVehicle()">➕ Ajouter un véhicule</button>
 
+        <div class="mini"><button type="button" id="new-model">Ajouter un modèle ou une plaque</button></div>
         <h2>Montant en Lettres (Généré Auto)</h2>
         <div class="input-group">
             <textarea id="in_words" rows="2" oninput="renderInvoice()"></textarea>
         </div>
 
-        <button class="btn-download" onclick="downloadPDF()">📥 Télécharger la Facture en PDF</button>
+        <button class="btn-download" id="save-invoice" onclick="downloadPDF()">📥 Télécharger la Facture en PDF</button>
+        <div class="mini" id="followups" hidden>
+            <button data-new="new">Nouvelle facture</button><button data-new="same">Même client</button><button data-new="copy">Dupliquer</button>
+        </div>
+        <label class="pref"><input type="checkbox" id="auto-number" checked> Numéro suivant automatique</label>
+        <label class="pref"><input type="checkbox" id="auto-draft" checked> Récupération du brouillon sur cet appareil</label>
     </div>
 
     <!-- PREVIEW AREA / PRINT TARGET -->
@@ -304,7 +315,9 @@
     <!-- SCRIPT LOGIC -->
     <script>
         // SMART FLEET DATABASE
+        const h = value=>String(value).replace(/[&<>"']/g, c=>"&#"+c.charCodeAt(0)+";");
         const FLEET = {
+            __proto__: null,
             "DACIA LOGAN": ["59755-T-1", "59756-T-1", "59757-T-1"],
             "DACIA SANDERO": ["72921-T-1", "876523WW"],
             "CLIO 5": ["59758-T-1", "59759-T-1", "72920-T-1", "63398-T-1", "876522WW"],
@@ -353,9 +366,9 @@
             container.innerHTML = '';
 
             vehicles.forEach((v, index) => {
-                let carOptions = Object.keys(FLEET).map(m => `<option value="${m}" ${v.name === m ? 'selected' : ''}>${m}</option>`).join('');
+                let carOptions = Object.keys(FLEET).map(m => `<option value="${h(m)}" ${v.name === m ? 'selected' : ''}>${h(m)}</option>`).join('');
                 // Only load plates belonging to the selected car model
-                let plateOptions = FLEET[v.name].map(p => `<option value="${p}" ${v.plate === p ? 'selected' : ''}>${p}</option>`).join('');
+                let plateOptions = FLEET[v.name].map(p => `<option value="${h(p)}" ${v.plate === p ? 'selected' : ''}>${h(p)}</option>`).join('');
 
                 const card = document.createElement('div');
                 card.className = 'vehicle-card';
@@ -379,21 +392,21 @@
                     <div style="display:flex; gap:10px;">
                         <div class="input-group" style="flex:1;">
                             <label>Début (JJ/MM/AAAA)</label>
-                            <input type="text" placeholder="ex: 01/09/2026" value="${v.start}" oninput="updateVehicleData(${index}, 'start', this.value)">
+                            <input type="text" placeholder="ex: 01/09/2026" value="${h(v.start)}" oninput="updateVehicleData(${index}, 'start', this.value)">
                         </div>
                         <div class="input-group" style="flex:1;">
                             <label>Fin (JJ/MM/AAAA)</label>
-                            <input type="text" placeholder="ex: 16/09/2026" value="${v.end}" oninput="updateVehicleData(${index}, 'end', this.value)">
+                            <input type="text" placeholder="ex: 16/09/2026" value="${h(v.end)}" oninput="updateVehicleData(${index}, 'end', this.value)">
                         </div>
                     </div>
                     <div style="display:flex; gap:10px;">
                         <div class="input-group" style="flex:1;">
                             <label>Jours Calculés</label>
-                            <input type="number" value="${v.qty}" oninput="updateVehicleData(${index}, 'qty', this.value)">
+                            <input type="number" value="${h(v.qty)}" oninput="updateVehicleData(${index}, 'qty', this.value)">
                         </div>
                         <div class="input-group" style="flex:1;">
                             <label>Total TTC (DH)</label>
-                            <input type="number" value="${v.ttc}" oninput="updateVehicleData(${index}, 'ttc', this.value)">
+                            <input type="number" value="${h(v.ttc)}" oninput="updateVehicleData(${index}, 'ttc', this.value)">
                         </div>
                     </div>
                 `;
@@ -534,8 +547,8 @@
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>
-                        <div class="item-title">Location Véhicule - ${v.name}</div>
-                        <div class="item-desc">Immatriculation : ${v.plate}</div>
+                        <div class="item-title">Location Véhicule - ${h(v.name)}</div>
+                        <div class="item-desc">Immatriculation : ${h(v.plate)}</div>
                     </td>
                     <td class="center">${periodText}</td>
                     <td class="center">${qty}</td>
@@ -558,12 +571,18 @@
         }
 
         function downloadPDF() {
+            if(window.issueInvoice)return window.issueInvoice();
+            if(document.documentElement.hasAttribute('data-private'))return alert("Ouvrez votre espace avant de continuer.");
+            exportPdf().save();
+        }
+        function exportPdf(filename) {
             const element = document.getElementById('invoice_page');
             const facNum = document.getElementById('in_facture').value || 'Facture';
-            const opt = { margin: 0, filename: `${facNum}.pdf`, image: { type: 'jpeg', quality: 1 }, html2canvas: { scale: 2, useCORS: true, letterRendering: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
-            html2pdf().set(opt).from(element).save();
+            const opt = { margin: 0, filename: filename || `${facNum}.pdf`, image: { type: 'jpeg', quality: 1 }, html2canvas: { scale: 2, useCORS: true, letterRendering: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+            return html2pdf().set(opt).from(element);
         }
 
+        window.invoiceUI = {get vehicles(){return vehicles},set vehicles(rows){vehicles=rows;renderVehiclesList()},FLEET,exportPdf};
         renderVehiclesList();
         toggleClientType();
         renderInvoice();

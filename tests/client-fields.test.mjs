@@ -75,3 +75,16 @@ test("Keep differing people separate. Exclusion removes all suggestions from tha
     ["TA001111"],
   );
 });
+test("The address ends before civil details, occupation or blood group", () => {
+  for (const line of [
+    "Etat civil : 123/2001",
+    "Profession : Salarié",
+    "Groupe sanguin : O+",
+    "EXTRAIT N° 51/2001",
+  ]) {
+    assert.deepEqual(values("Adresse : 22 rue Exemple\nRabat\n" + line), {
+      address: "22 rue Exemple Rabat",
+    });
+  }
+  assert.deepEqual(values("8. 05/11/2027"), {});
+});

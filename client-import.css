@@ -419,3 +419,41 @@
   border-radius: 5px;
   padding: 2px 6px;
 }
+#review-paper {
+  position: relative;
+}
+#review-paper.selecting {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+#review-paper.selecting img {
+  pointer-events: none;
+}
+#review-zone {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid #0686dc;
+  background: #1591e426;
+  box-shadow: 0 0 0 2000px #09274533;
+}
+#client-review button.choose-zone {
+  padding: 9px;
+  height: 41px;
+  color: #106393;
+  background: #f3f9ff;
+}
+#client-review button.choose-zone[aria-pressed="true"] {
+  background: #165790;
+  color: white;
+}
+#review-guide:not(:empty),
+#review-busy:not(:empty) {
+  margin: 0 0 10px;
+  background: #e6f6f4;
+  color: #03615a;
+  padding: 9px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 13px;
+}
